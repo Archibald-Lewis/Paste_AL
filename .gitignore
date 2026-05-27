@@ -1,0 +1,39 @@
+.env
+*.log
+node_modules/
+dist/
+
+# .NET build artifacts
+bin/
+obj/
+Release/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vscode/
+
+# Release builds
+Paste_AL/Release/
+
+# Publish output
+publish/
+
+# Windows app packaging
+*.msix
+*.appx
+*.msixupload
+*.appxupload
+
+# Test results
+TestResults/
+
+# NuGet
+packages/
+*.nupkg
+
+# Reasonix truncation cache
+.reasonix/truncated-results/

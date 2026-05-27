@@ -1,0 +1,156 @@
+<Window x:Class="Paste_AL.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:Paste_AL.Models"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Width="420"
+        Height="480"
+        MinWidth="280"
+        MinHeight="140"
+        MaxHeight="530"
+        Deactivated="Window_Deactivated"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        SizeChanged="Window_SizeChanged">
+
+    <Window.Resources>
+        <Style x:Key="ShortcutBadge" TargetType="Border">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="BadgeText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <SolidColorBrush x:Key="DotBrush" Color="#55FFFFFF" />
+    </Window.Resources>
+
+    <!-- Main panel with glow shadow -->
+    <Border x:Name="RootBorder"
+            CornerRadius="16"
+            BorderThickness="1"
+            ClipToBounds="True"
+            MouseLeftButtonDown="RootBorder_MouseLeftButtonDown">
+        <Border.Background>
+            <SolidColorBrush Color="#CC1E1E1E" />
+        </Border.Background>
+        <Border.BorderBrush>
+            <SolidColorBrush Color="#33FFFFFF" />
+        </Border.BorderBrush>
+        <Border.Effect>
+            <DropShadowEffect Color="#0078D4" BlurRadius="18" ShadowDepth="0" Opacity="0.5" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Border Grid.Row="0" Height="36" Background="Transparent"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Margin="14,0">
+                    <TextBlock x:Name="HeaderTitle" Text="Paste_AL"
+                               FontSize="12" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Foreground="#CCFFFFFF" />
+                    <TextBlock x:Name="HeaderHint"
+                               Text="Ctrl+N  New  ·  1-9 a-z  Paste  ·  Del"
+                               FontSize="9" HorizontalAlignment="Right"
+                               VerticalAlignment="Center" Foreground="#66FFFFFF" />
+                </Grid>
+            </Border>
+
+            <!-- Separator -->
+            <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Bottom" Margin="10,0">
+                <Rectangle.Fill>
+                    <SolidColorBrush x:Name="SeparatorBrush" Color="#1AFFFFFF" />
+                </Rectangle.Fill>
+            </Rectangle>
+
+            <!-- Entry list -->
+            <ListBox Grid.Row="1" x:Name="EntryListBox"
+                     ItemsSource="{Binding Entries}"
+                     Background="Transparent" BorderThickness="0"
+                     Padding="0,4,0,4"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     SelectionMode="Single"
+                     MouseDoubleClick="EntryListBox_MouseDoubleClick"
+                     MouseRightButtonUp="EntryListBox_MouseRightButtonUp"
+                     PreviewMouseLeftButtonDown="EntryListBox_PreviewMouseLeftButtonDown">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="10,4" />
+                        <Setter Property="MinHeight" Value="40" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="ItemBorder"
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="6"
+                                            Padding="{TemplateBinding Padding}"
+                                            Margin="6,1,6,1">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SelectBg}" />
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBg}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:ClipboardEntry}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource ShortcutBadge}"
+                                    Visibility="{Binding ShortcutBadgeVisibility}">
+                                <TextBlock Text="{Binding ShortcutLabel}" Style="{StaticResource BadgeText}" />
+                            </Border>
+                            <Ellipse Grid.Column="0" Width="5" Height="5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Visibility="{Binding NoShortcutDotVisibility}"
+                                     Fill="{DynamicResource DotBrush}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                        Margin="10,0,0,0" Orientation="Horizontal">
+                                <TextBlock Text="{Binding Key}" FontWeight="SemiBold" FontSize="12.5"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="  " FontSize="12"
+                                           Foreground="{DynamicResource TextMuted}"
+                                           Visibility="{Binding KeySeparatorVisibility}" />
+                                <TextBlock Text="{Binding ValuePreview}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="210" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Border>
+</Window>
