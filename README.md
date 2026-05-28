@@ -1,5 +1,7 @@
 # Paste_AL
 
+> **[中文](README.zh-CN.md)** · [English](README.md)
+
 **Keyboard-first clipboard manager and text snippet launcher for Windows.**
 
 Hit **Alt+V** anywhere — an overlay panel appears near your cursor. Press a number (1–9) or letter (a–z) to paste the corresponding entry into the previously focused window.
